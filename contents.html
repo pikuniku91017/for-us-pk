@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
-body{background:#07050f;color:#ede0ff;font-family:'Lato',sans-serif;font-weight:300;min-height:100vh;overflow:hidden;}
+body{background:#07050f;color:#ede0ff;font-family:'Lato',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;overflow-y:auto;}
 canvas#stars{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
 #yt-container{position:fixed;bottom:-400px;left:-400px;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1;}
 #music-player{position:fixed;bottom:1.5rem;right:1.5rem;z-index:100;}
@@ -29,10 +29,10 @@ canvas#stars{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointe
 @keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(50px,30px) scale(1.1);}}
 
 /* Layout */
-.wrap{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.8rem;overflow-y:auto;}
+.wrap{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.8rem 4rem;}
 .title{font-family:'Cormorant Garamond',serif;font-size:clamp(4rem,16vw,8rem);font-weight:300;font-style:italic;color:#f0e8ff;letter-spacing:.05em;line-height:1;text-align:center;text-shadow:0 0 80px rgba(180,120,255,.35);opacity:0;animation:up 1.8s ease forwards .3s;}
 .sub{font-size:.7rem;letter-spacing:.45em;text-transform:uppercase;color:#6a4090;text-align:center;margin-top:1rem;opacity:0;animation:up 1.8s ease forwards .8s;}
-.chapters{width:100%;max-width:580px;margin:2.5rem auto 0;display:flex;flex-direction:column;gap:2px;opacity:0;animation:up 1.8s ease forwards 1.1s;}
+.chapters{width:100%;max-width:580px;margin:2.5rem auto 0;display:flex;flex-direction:column;gap:2px;opacity:0;animation:up 1.8s ease forwards 1.1s;padding-bottom:2rem;}
 .card{position:relative;background:rgba(7,5,15,.65);border:.5px solid #3b2260;border-radius:6px;padding:1.6rem 1.8rem;display:flex;align-items:center;gap:1.4rem;text-decoration:none;transition:all .35s ease;backdrop-filter:blur(8px);}
 .card::after{content:'';position:absolute;inset:0;border-radius:6px;border:.5px solid transparent;transition:border-color .35s;}
 .card:hover{background:rgba(15,8,30,.8);transform:translateX(6px);box-shadow:0 0 40px rgba(100,40,200,.18);}

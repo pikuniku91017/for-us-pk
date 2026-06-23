@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Piku</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#07050f; color:#ede0ff; font-family:'Lato',sans-serif; font-weight:300; min-height:100vh; overflow-x:hidden; }
+canvas#stars { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+#yt-container { position:fixed; bottom:-400px; left:-400px; width:2px; height:2px; opacity:0; pointer-events:none; z-index:-1; }
+#splash { position:fixed; inset:0; z-index:200; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem; background:#07050f; transition:opacity 1.4s ease; }
+#splash.hidden { opacity:0; pointer-events:none; }
+.splash-name { font-family:'Cormorant Garamond',serif; font-size:clamp(5rem,22vw,10rem); font-weight:300; font-style:italic; color:#f0e8ff; letter-spacing:0.05em; line-height:1; opacity:0; animation:fadeInUp 2.2s ease forwards 0.5s; text-shadow:0 0 80px rgba(180,120,255,0.4); }
+.splash-from { font-family:'Cormorant Garamond',serif; font-size:clamp(0.9rem,3vw,1.15rem); font-style:italic; font-weight:400; color:#9060c0; letter-spacing:0.35em; text-transform:uppercase; margin-top:1.2rem; opacity:0; animation:fadeInUp 2s ease forwards 1.2s; }
+.open-btn { margin-top:3.5rem; background:transparent; border:0.5px solid #4a2d70; color:#9b6fd4; font-family:'Cormorant Garamond',serif; font-size:clamp(0.95rem,2.5vw,1.1rem); font-style:italic; font-weight:400; letter-spacing:0.3em; padding:1.1rem 2.8rem; border-radius:40px; cursor:pointer; opacity:0; animation:fadeInUp 2s ease forwards 2s; transition:all 0.3s; }
+.open-btn:hover { border-color:#9b6fd4; color:#f0e8ff; background:rgba(120,60,200,0.1); box-shadow:0 0 30px rgba(120,60,200,0.2); }
+.splash-note { margin-top:1.4rem; font-size:0.68rem; letter-spacing:0.25em; text-transform:uppercase; color:#5a3880; opacity:0; animation:fadeInUp 2s ease forwards 2.5s; }
+#music-player { position:fixed; bottom:1.5rem; right:1.5rem; z-index:100; display:none; }
+#music-pill { background:rgba(7,5,15,0.93); border:0.5px solid #5a3880; border-radius:30px; padding:9px 16px 9px 12px; display:flex; align-items:center; gap:10px; backdrop-filter:blur(12px); }
+.music-btn { background:none; border:none; cursor:pointer; color:#a070d4; font-size:14px; padding:0; line-height:1; transition:color 0.2s; width:22px; height:22px; display:flex; align-items:center; justify-content:center; }
+.music-btn:hover { color:#ede0ff; }
+#song-name { font-family:'Cormorant Garamond',serif; font-size:0.78rem; font-style:italic; color:#8b5fc7; max-width:150px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bars { display:flex; align-items:flex-end; gap:2px; height:14px; }
+.bar { width:2px; background:#8b5fc7; border-radius:1px; animation:bounce 0.8s ease-in-out infinite alternate; }
+.bar:nth-child(1){height:4px;} .bar:nth-child(2){height:10px;animation-delay:.15s;} .bar:nth-child(3){height:7px;animation-delay:.3s;} .bar:nth-child(4){height:12px;animation-delay:.1s;}
+.bar.paused { animation-play-state:paused; }
+.home-btn { position:fixed; top:1.5rem; left:1.5rem; z-index:100; display:none; background:rgba(7,5,15,0.9); border:0.5px solid #5a3880; border-radius:30px; padding:8px 18px; font-family:'Cormorant Garamond',serif; font-size:0.9rem; font-style:italic; color:#a070d4; text-decoration:none; transition:all 0.3s; }
+.home-btn:hover { color:#f0e8ff; border-color:#a070d4; }
+#main-page { opacity:0; transition:opacity 1.4s ease 0.4s; position:relative; z-index:1; max-width:700px; margin:0 auto; padding:0 1.8rem 8rem; }
+#main-page.visible { opacity:1; }
+.hero { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem 0; position:relative; }
+.piku-name { font-family:'Cormorant Garamond',serif; font-size:clamp(5rem,18vw,9rem); font-weight:300; font-style:italic; color:#f0e8ff; letter-spacing:0.05em; line-height:1; text-shadow:0 0 60px rgba(180,120,255,0.3); }
+.hero-sub { font-family:'Cormorant Garamond',serif; font-size:clamp(1rem,3.5vw,1.3rem); font-weight:400; font-style:italic; color:#9060c0; letter-spacing:0.3em; text-transform:uppercase; margin-top:1.5rem; }
+.scroll-hint { position:absolute; bottom:3rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; }
+.scroll-hint span { font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:#6a4090; }
+.scroll-line { width:1px; height:40px; background:linear-gradient(to bottom,#6a4090,transparent); animation:scrollPulse 2s ease-in-out infinite; }
+.divider { display:flex; align-items:center; gap:1.5rem; margin:4rem 0 3.5rem; opacity:0.5; }
+.divider-line { flex:1; height:0.5px; background:#5a3880; }
+.divider-dot { width:4px; height:4px; border-radius:50%; background:#8b5fc7; }
+.letter-section { opacity:0; transform:translateY(24px); transition:opacity 0.9s ease, transform 0.9s ease; }
+.letter-section.visible { opacity:1; transform:translateY(0); }
+.section-label { font-size:0.68rem; letter-spacing:0.4em; text-transform:uppercase; color:#8b5fc7; margin-bottom:1.4rem; }
+.letter-text { font-family:'Cormorant Garamond',serif; font-size:clamp(1.2rem,3.4vw,1.55rem); font-weight:400; line-height:2.1; color:#d4c0f0; }
+.letter-text p { margin-bottom:1.5em; }
+.emphasis { font-style:italic; color:#f0e8ff; font-size:1.06em; }
+.gujarati { font-style:italic; color:#b89ee0; }
+.hindi { font-style:italic; color:#b89ee0; }
+.memory-block { border-left:1px solid #5a3880; padding:1.4rem 1.8rem; margin:2.2rem 0; background:rgba(80,40,140,0.07); border-radius:0 4px 4px 0; }
+.memory-block .letter-text { font-size:clamp(1.1rem,3vw,1.35rem); color:#d0bff0; }
+.song-block { text-align:center; padding:2.5rem 1.5rem; margin:2.5rem 0; border-top:0.5px solid #1e1030; border-bottom:0.5px solid #1e1030; }
+.song-block .song-lines { font-family:'Cormorant Garamond',serif; font-size:clamp(1rem,2.8vw,1.2rem); font-style:italic; font-weight:400; color:#a070d4; line-height:2.3; }
+.song-block .song-credit { font-size:0.68rem; letter-spacing:0.3em; text-transform:uppercase; color:#5a3880; margin-top:1rem; }
+.hindi-song { text-align:center; padding:2rem 1rem; font-family:'Cormorant Garamond',serif; font-size:clamp(1.05rem,2.8vw,1.3rem); font-style:italic; color:#b89ee0; line-height:2.5; }
+.congrats-block { padding:2rem 0; }
+.congrats-item { display:flex; align-items:flex-start; gap:1.4rem; margin-bottom:2.2rem; padding-bottom:2.2rem; border-bottom:0.5px solid #0f0820; }
+.congrats-item:last-child { border-bottom:none; margin-bottom:0; }
+.congrats-icon { font-family:'Cormorant Garamond',serif; font-size:1.6rem; color:#8b5fc7; line-height:1.6; flex-shrink:0; width:1.6rem; text-align:center; }
+.congrats-text { font-family:'Cormorant Garamond',serif; font-size:clamp(1.1rem,3vw,1.3rem); line-height:1.95; color:#d0bff0; font-weight:400; }
+.closing-section { text-align:center; padding:4rem 0 2rem; }
+.yellow-line { font-family:'Cormorant Garamond',serif; font-size:clamp(1.5rem,5vw,2.2rem); font-style:italic; color:#c9a0ff; margin-bottom:2rem; display:block; text-shadow:0 0 40px rgba(180,120,255,0.3); }
+.love-line { font-family:'Cormorant Garamond',serif; font-size:clamp(1.7rem,5.5vw,2.6rem); font-weight:400; color:#f0e8ff; line-height:1.7; margin-bottom:2rem; }
+.signature { font-family:'Cormorant Garamond',serif; font-size:clamp(1.2rem,3.5vw,1.6rem); font-style:italic; color:#a070d4; letter-spacing:0.08em; margin-top:2.5rem; }
+.chapter-nav { padding:5rem 0 3rem; }
+.chapter-nav-title { font-size:0.68rem; letter-spacing:0.4em; text-transform:uppercase; color:#5a3880; text-align:center; margin-bottom:3rem; }
+.chapter-grid { display:grid; grid-template-columns:1fr; gap:1px; background:#3b2260; border:0.5px solid #3b2260; border-radius:8px; overflow:hidden; }
+.chapter-item { background:#07050f; padding:1.8rem 2rem; display:flex; align-items:center; gap:1.5rem; text-decoration:none; transition:all 0.3s; }
+.chapter-item:hover { background:#0e0820; border-left:2px solid #a070d4; }
+.chapter-num { font-family:'Cormorant Garamond',serif; font-size:1.9rem; font-weight:300; font-style:italic; color:#3b2260; flex-shrink:0; width:2rem; text-align:center; line-height:1; transition:color 0.3s; }
+.chapter-item:hover .chapter-num { color:#a070d4; }
+.chapter-info { flex:1; }
+.chapter-name { font-family:'Cormorant Garamond',serif; font-size:clamp(1.1rem,3vw,1.35rem); font-weight:400; color:#d0bff0; margin-bottom:0.3rem; transition:color 0.3s; }
+.chapter-item:hover .chapter-name { color:#f0e8ff; }
+.chapter-desc { font-size:0.68rem; letter-spacing:0.2em; text-transform:uppercase; color:#5a3880; transition:color 0.3s; }
+.chapter-item:hover .chapter-desc { color:#8b5fc7; }
+.chapter-arrow { color:#3b2260; font-size:1.2rem; transition:all 0.3s; flex-shrink:0; }
+.chapter-item:hover .chapter-arrow { transform:translateX(4px); color:#9b6fd4; }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);} }
+@keyframes bounce { from{transform:scaleY(0.4);}to{transform:scaleY(1);} }
+@keyframes scrollPulse { 0%,100%{opacity:0.4;}50%{opacity:1;} }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="yt-container"><div id="yt-player"></div></div>
+<div id="splash">
+  <div class="splash-name">Piku</div>
+  <div class="splash-from">The Last Letter</div>
+  <button class="open-btn" id="open-btn">open the letter</button>
+  <div class="splash-note">turn your volume up ♩</div>
+</div>
+<div id="music-player">
+  <div id="music-pill">
+    <div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+    <span id="song-name">Yellow — Coldplay</span>
+    <button class="music-btn" id="prev-btn">&#9664;</button>
+    <button class="music-btn" id="play-btn">&#10074;&#10074;</button>
+    <button class="music-btn" id="next-btn">&#9654;</button>
+  </div>
+</div>
+<a href="contents.html" class="home-btn" id="home-btn">☰ chapters</a>
+<div id="main-page">
+  <div class="hero">
+    <div class="piku-name">Piku</div>
+    <div class="hero-sub">The Last Letter</div>
+    <div class="scroll-hint"><span>read</span><div class="scroll-line"></div></div>
+  </div>
+
+  <div class="letter-section">
+    <div class="section-label">before you begin</div>
+    <div class="letter-text">
+      <p>Hi Piku,</p>
+      <p>Am sorry to send you this, this would be my final letter to you.</p>
+      <p>Please skip if it at any point your current partner, your current dating scenario gets affected, I dont want to come in between even slightest.</p>
+      <p>It probably wont match to the letter I sent you last year but this is more of my current scenario and realizations I have made in the last few months.</p>
+      <p>I will try not to repeat the same old story of what I feel, what I think again and again.</p>
+      <p>You asked me to send you the old letter again, it has been attached separately and all that still stands in my heart.</p>
+      <p>This letter is not an attempt to get back with you cause I know that boat is long gone, I can only dream now about being with you, its more for pouring my heart out one last time.</p>
+      <p>And I know, the timelines are different, so this letter is with an intention of expressing my feelings, you dont have to respond to this ever. I will be ok even if you dont acknowledge cause as I said I get it, sometimes we dont have words or brain capacity to process something like this, so no pressure at all - it's 100% fine for no response.</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">from the heart</div>
+    <div class="letter-text">
+      <p>Pragya,</p>
+      <p>I am in a place where life slaps you with reality which comprises of guilt, realizations and the truth.</p>
+      <p>It's such a weird thing, all these years there were traces of the above but never have had hit me this hard.</p>
+      <p>It's like my brain got some super understanding module which was missing all these years.</p>
+      <p>Pragya,</p>
+      <p class="emphasis">I genuinely regret losing you, a regret for life to have not committed to you or marry you at the right time.</p>
+      <p>I wanted to say this cause I will never get a chance again.</p>
+      <p class="emphasis">I love you.</p>
+      <p>I didn't know that I loved you so much until now.</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">the truth</div>
+    <div class="letter-text">
+      <p>I am having serious problems dating anyone else, cause my brain shuts off and just keeps thinking about you.</p>
+      <p>I am now realizing from inside how much love I have had for you since the day I met you but I was always was scared of commitment.</p>
+      <p>I think this might be related to my childhood where I always as a kid used to tell myself that I would be in a perfect relationship and the fear somewhere went into my subconscious and see here I am losing you and our once perfect relationship.</p>
+      <p>I am starting therapy this week, probably would have started by the time I have sent you this.</p>
+      <p>I am lost and you are the only person I feel I wanted to tell this.</p>
+      <p class="emphasis">I am sorry for everything Pragya, I now realise how much of an idiot I am to let go of what we had.</p>
+      <p>But the main intent of this letter is to tell you that my soul loved you genuinely, but my brain came in the way of taking things logically.</p>
+      <p>Please don't ever believe that I didn't love you.</p>
+      <p>I am suffering badly right now cause all I think is about you.</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">the ache</div>
+    <div class="letter-text">
+      <p>I restrict myself to contact you cause I think that's the only way I'll move on. Its been quiet a lot of years, but moving on is tough. <span class="emphasis">(Honestly, feels impossible).</span></p>
+      <p>I see your photo and I blush and all my love just pours out.</p>
+      <p>It's a difficult realization and a very late one now that I reflect upon this.</p>
+      <p>I have to be fully recovered before I go marry someone. There is pressure on me from myself, I am 31 and I want to settle down so I dont know how it will turn out.</p>
+      <p>I have now learnt to live with the pain of not being with you and also learnt how to be in your absence. This might stay life long but I have to thrive cause we only get one life right?</p>
+      <p>I will try my best to be a better partner for whoever comes into my life.</p>
+      <p>All these years, my mind always wandered back to you. I now realise, <span class="emphasis">I have only loved once and that is with you.</span></p>
+      <p>Years and years have passed but my heart just wants you back!</p>
+      <p>Universe gave me so many chances and yet I blew it all.</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">the memories I keep</div>
+    <div class="letter-text">
+      <div class="memory-block"><div class="letter-text">The hug at Aakash's reception, the long hug, it just makes me fall for you all over again.</div></div>
+      <div class="memory-block"><div class="letter-text">And when I dropped you in the train this January, the last hug you gave me? I felt our soul connected, I have never felt that calm, and you know all the problems in the world simply disappeared.</div></div>
+      <div class="memory-block"><div class="letter-text">The video call when I showed you my grey car — your favourite colour. You smiled and didn't say a word, and yet that smile has become a core memory. You gave me a flying kiss at the end of that call, out of habit — and that moment made me happier than the car itself. Piku, you rule my brain. You are my source of true happiness.</div></div>
+      <div class="memory-block"><div class="letter-text">Your voice, your touch, your everything just makes me go crazy even after so much distance and not talking for years.</div></div>
+      <p class="letter-text" style="margin-top:1.8rem;">I am sorry to mention sex here, but yes, making love with you is my greatest experience of life, better than my first car, better than anything, I miss the sounds of you, your sneaky touches, you pampers, everything (Haha I get aroused simply by typing this). I truly felt loved, yes sex is taboo but that felt one of the greatest act of love with you ❤</p>
+      <p class="letter-text" style="margin-top:1.5em;">I still remember, we were going for your phone repair and you got mad at me for something and even I got a little bit angry for like a millisecond but then I saw your <span class="emphasis">'big brown eyes'</span> and I melted, I melted like never before.</p>
+      <p class="letter-text" style="margin-top:1em;">All of this is nothing but love.</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">apology</div>
+    <div class="letter-text">
+      <p>Am sorry to have hurt you. I dont want to mention everything and go back to the memory lane.</p>
+      <p>I want to type am sorry a million times if I could fix this,</p>
+      <p class="emphasis">But, I am sorry, I mean it to the depths of my heart.</p>
+      <p class="gujarati">Khudko kosunga thoda aur kyuki aapko khoya hai mene meri bajese.</p>
+      <p class="gujarati">Bau nani life che Pragya, hu su kartoto mane nthi khabar all these years, I am an idiot to lose you.</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">congratulations, Piku</div>
+    <div class="letter-text" style="margin-bottom:1rem;">
+      <p>With tears in my eyes, I would want to congratulate for everything that will happen in your life cause I dont know if I will have the strength to do so in coming years,</p>
+    </div>
+    <div class="congrats-block">
+      <div class="congrats-item">
+        <div class="congrats-icon">♡</div>
+        <div class="congrats-text">Congratulations on your wedding, may your husband love you until the end of time, may you get every happiness from this marriage, cause whoever he is, he is a very lucky man. Only the few deserve you Pragya.<br><br><span style="font-style:italic;color:#9060c0;">I know the news of you officially getting engaged is going to hit me like a punch from Hulk, the day I will cry rivers, a name, a face I hope I never come to know cause that will haunt me forever, I am preparing myself for that day but everytime I think I suffer a pain like no other. I have to do a deep breath before I open your stories, scared that I'll see his face, a bad memory that will imprint in my core.<br><br>Piku, when you walk that aisle when you are about to get married, be happy, have the greatest smile on your face in your red lehenga, you will be the most beautiful bride the world has ever seen! You deserve everything. I wish the only time I see you in the shaadi ka lehenga is when you are my bride!(next janam pe paka) Seeing you in that lehenga for someone else will destroy me like nothing else. But be happy piku, walk that aisle, run towards your Groom dancing, smiling and begin the best chapter of your life (I will pray to god that you are the happiest bride in the world that day!)</span></div>
+      </div>
+      <div class="congrats-item">
+        <div class="congrats-icon">★</div>
+        <div class="congrats-text">Congratulations for becoming the CEO of a super big company, we knew, well I knew the most! I have seen the fire in your eyes, the hard work, the intelligence, the discipline. No matter where I will be Piku, I will always be rooting for you, maybe we wont be in touch anymore but I will always be your fan and somewhere in some corner of the world dead or alive, Nishant will always be proud of you.</div>
+      </div>
+      <div class="congrats-item">
+        <div class="congrats-icon">◦</div>
+        <div class="congrats-text">Congratulations on becoming a mother, (I get goosebumps typing this), I have imagined a million times how good of a mother you will be, your kids will be so smart and so cute, that I simply cant stop smiling. Tumhare gaal, tumhara eyes and tumhara smile aana chahye kuch b ho. Even if you marry Brad Pitt, the face features should be from you ok?<br><br><span style="font-style:italic;color:#9060c0;">Not only I lost an amazing partner but also lost an amazing mom to the kids who still haven't taken birth. Piku, you have no idea how amazing person you are and your kids? They are going to grow up to a mom who is perfect, she provides with Pragya (knowledge, cheeky? haha), a mom who loves crazily, and there so much mamta in you and also super hot. Your son's friends are going to hit on you - mark my words - stop being so pretty, people have problems moving on!</span></div>
+      </div>
+      <div class="congrats-item">
+        <div class="congrats-icon">⌂</div>
+        <div class="congrats-text">Congratulations on your new house, new car and everything that you will have. I know you are going to have everything you ever dreamt of!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">songs that say it</div>
+    <div class="song-block">
+      <div class="song-lines">"I hope you're happy<br>But not like how you were with me<br>I'm selfish, I know, I can't let you go<br>So find someone great, but don't find no one better<br>I hope you're happy, but don't be happier"</div>
+      <div class="song-credit">Olivia Rodrigo — Happier</div>
+    </div>
+    <div class="song-block">
+      <div class="song-lines">"In another life<br>I would be your girl<br>We keep all our promises<br>Be us against the world<br>In another life<br>I would make you stay<br>So I don't have to say<br>You were the one that got away<br>The one that got away"</div>
+      <div class="song-credit">Katy Perry — The One That Got Away</div>
+    </div>
+    <div class="letter-text" style="margin-top:2rem;">
+      <p>I have saved so many reels on my Instagram, a separate album which I wanted to send to you - but I cant be selfish, cause it breaks me and I cant let it break you. You know Instagram shows your liked reels to me? I chase them, and I love how every reel you like is small bots of you and they are so pretty.</p>
+      <p>I know you love travelling the world and you know I do too - we started as kids and look at us conquering so many countries on different parts of the world - wish i could do that with you!</p>
+      <p>Movies! I still remember the movies we watched together, how intelligent, emotional, funny, all this range you have, watching movies was so much fun with you, wish I could just be in your arms and watch every movie together.</p>
+      <p>London is appearing so much on my feed nowadays, it's on Instagram and coincidentally every show I see or every movie I watch, London comes up and then I start visualizing you in a black coat walking the streets of queen's country. Australia and London share so much similarties thats it's everywhere, heck a stay at Thailand had London and Melbourne poster together, I mean what are the odds? <span class="gujarati">Atlu heran na karo mane, bau yaad aavi jai che pachi.</span></p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">from Melbourne, still</div>
+    <div class="letter-text">
+      <p>So, I am resuming this letter almost after a month, post my Thailand trip. Thought I'll move on but hey I am here still delulu about my viriginity taker, Piku!</p>
+      <p>I missed you everyday there, Thailand was soooo good, its just badly reputed in India, never knew itna mast hai. And pinky promise, I never did any dirty thing cause my conscience wont let me - I am not like other Men, haha! I will tell you stories if get on a call someday.</p>
+      <p>I am back in Melbourne, trying to be happy, trying to improve my career, started regular football again and yet I feel empty.</p>
+      <p>Just went out to dinner yesterday with some friends here and I constantly was imagining sitting next to you and then going home with you in our small but pretty apartment, have some wine perhaps and watch movie cuddled with you.</p>
+      <p>I am delulu as I said.</p>
+      <p>I was just seeing an interview of the new Microsoft Xbox CEO Asha Sharma, I kid you not, any powerful women I see, I see you in them. I know you'll make it big Piku, you already have and every powerful women reminds me of you is a legit proof. No matter where you are, this guy Nishant, will always be rooting for you, wishing you success and I'll tell my kids, that hey this is the woman I once dated and look at her!</p>
+      <p>You were right in saying <span class="emphasis">'koi b ladki yaha le ka aao me usko own kardungi'</span> that was so powerful and hot and yes it's true!</p>
+      <p>All that being said, I know you want me to be a great partner and heal from you so that I can love whoever comes next - I am trying, I am failing but yes I will keep trying until I am worthy of love.</p>
+      <p>I have a lot of love to give Piku, I know it's within me, I am a completely different person in person. My decisions and my stupid over-logical brain always played safe and am now suffering. I would have loved you even better if you were here, we would be so much ahead and would have built so much together - now, I can only dream!</p>
+      <p>That being said, I am on a path to become a better man, I know I do a good job of being a good son, a good brother and a good friend but it's time to become the best partner I can be and I know I will be, yes I have scars and regrets but I will have to become a very good partner and somewhere I know you'll be proud of me when I do that.</p>
+      <p>God gave me the greatest gift and that was to marry you but cause of my idiocrasy, I couldn't recognize and pull the trigger on it even though I was given many chances. A regret of lifetime.</p>
+      <p>You know everyday when I join my hands in front of god, my inner voice says your name, probably it's called gut? This is a super secret but yes it's been happening since years.</p>
+      <p class="gujarati">Bau hard che piku tamne bhulvu, years and years we are not talking, and yet my mind belongs to you, I have been feeling a constant void without you, no one can fill that. Your love was so deep, its actually running in my veins, like every body part aches and mourns your absence.</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">the song you sang for me</div>
+    <div class="hindi-song">
+      Jane kaisi bandhi tune akhiyon ke dor<br>
+      Mann mera khicha chala aaya teri aor<br>
+      Mere chehre ki subah zulfon ki shaam<br>
+      Mera sab kuch hai piya ab se tere naam<br>
+      Nazron ne teri chhua toh hai ye jadoo hua<br>
+      Hone lagi hoon main haseen
+    </div>
+    <div class="letter-text" style="margin-top:2rem;">
+      <p>My Pikuuuuuuuuuu, you sang this for me, it still hasn't left my heart. <span class="emphasis">Your voice is love.</span> My ears are so thirsty to hear it! Please copyright this song for me? Like lifetime exclusive for me? Whenever you hear it just smile and think about me, okay?</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="section-label">next life</div>
+    <div class="letter-text">
+      <p>I promise, if I get a chance with you in the next life, Pragya, I am going down on my knees at the Havmor on our first date, 1 hour is all it took to be in love with you. Be ready on your next birth, <span class="emphasis">I ain't letting yo go ever again Pragya Kumawat!</span> First date, I am proposing you.</p>
+      <p>I have always loved you.</p>
+      <p>I manifest, that if there are parallel timelines or multiple births, I am going to marry you, marry you hard!</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section closing-section">
+    <span class="yellow-line">You will always be my yellow.</span>
+    <div class="love-line">I Love you Piku.<br>I love you Pragya.<br><em>I love you.</em></div>
+    <div class="signature">Yours always,<br><br>Niku | Nishant</div>
+  </div>
+
+  <div class="divider" style="margin-top:5rem;"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="chapter-nav">
+      <div class="chapter-nav-title">there is more, if you want it</div>
+      <div class="chapter-grid">
+        <a href="videos.html" class="chapter-item"><div class="chapter-num">I</div><div class="chapter-info"><div class="chapter-name">I Missed You Here</div><div class="chapter-desc">moments I recorded · wishing you were there</div></div><div class="chapter-arrow">→</div></a>
+        <a href="for-you.html" class="chapter-item"><div class="chapter-num">II</div><div class="chapter-info"><div class="chapter-name">Something I Made for You</div><div class="chapter-desc">a film · made with love</div></div><div class="chapter-arrow">→</div></a>
+        <a href="playlist.html" class="chapter-item"><div class="chapter-num">III</div><div class="chapter-info"><div class="chapter-name">Our Songs</div><div class="chapter-desc">a playlist · just for you</div></div><div class="chapter-arrow">→</div></a>
+        <a href="thank-you.html" class="chapter-item"><div class="chapter-num">IV</div><div class="chapter-info"><div class="chapter-name">Thank You, Piku</div><div class="chapter-desc">us · in moments</div></div><div class="chapter-arrow">→</div></a>
+        <a href="old-letter.html" class="chapter-item"><div class="chapter-num">✦</div><div class="chapter-info"><div class="chapter-name">That Old Letter You Asked For</div><div class="chapter-desc">from a year ago · still true today</div></div><div class="chapter-arrow">→</div></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let stars=[];
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+function mkStars(){stars=[];for(let i=0;i<200;i++)stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*0.9+0.15,speed:Math.random()*0.003+0.001,phase:Math.random()*Math.PI*2});}
+function drawStars(t){ctx.clearRect(0,0,canvas.width,canvas.height);for(let s of stars){const a=0.08+0.42*Math.sin(t*s.speed+s.phase);ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`hsla(275,60%,80%,${a})`;ctx.fill();}}
+function loop(t){drawStars(t);requestAnimationFrame(loop);}
+resize();mkStars();loop(0);
+window.addEventListener('resize',()=>{resize();mkStars();});
+
+// Yellow first on main letter
+const PLAYLIST=[{id:'n-v2JEkEIJ0',name:'Yellow — Coldplay'},{id:'UbUvTJfloDU',name:'Photograph — Ed Sheeran'}];
+let cur=0,player=null,playing=false,ready=false;
+function loadYT(){const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t);}
+window.onYouTubeIframeAPIReady=function(){
+  player=new YT.Player('yt-player',{height:'1',width:'1',videoId:PLAYLIST[0].id,
+    playerVars:{autoplay:0,controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,playsinline:1},
+    events:{
+      onReady:()=>{ready=true;player.setVolume(20);player.playVideo();},
+      onStateChange:(e)=>{
+        if(e.data===YT.PlayerState.ENDED){cur=(cur+1)%PLAYLIST.length;player.loadVideoById(PLAYLIST[cur].id);playing=true;}
+        if(e.data===YT.PlayerState.PLAYING){playing=true;updateUI();}
+        if(e.data===YT.PlayerState.PAUSED){playing=false;updateUI();}
+      }
+    }
+  });
+};
+function updateUI(){
+  const n=document.getElementById('song-name'),p=document.getElementById('play-btn');
+  if(n)n.textContent=PLAYLIST[cur].name;
+  if(p)p.innerHTML=playing?'&#10074;&#10074;':'&#9654;';
+  document.querySelectorAll('.bar').forEach(b=>b.classList.toggle('paused',!playing));
+}
+document.getElementById('play-btn').addEventListener('click',()=>{if(!ready)return;playing?player.pauseVideo():player.playVideo();});
+document.getElementById('next-btn').addEventListener('click',()=>{cur=(cur+1)%PLAYLIST.length;if(ready){player.loadVideoById(PLAYLIST[cur].id);playing=true;}updateUI();});
+document.getElementById('prev-btn').addEventListener('click',()=>{cur=(cur-1+PLAYLIST.length)%PLAYLIST.length;if(ready){player.loadVideoById(PLAYLIST[cur].id);playing=true;}updateUI();});
+document.getElementById('open-btn').addEventListener('click',()=>{
+  document.getElementById('splash').classList.add('hidden');
+  setTimeout(()=>document.getElementById('splash').style.display='none',1500);
+  document.getElementById('main-page').classList.add('visible');
+  document.getElementById('music-player').style.display='block';
+  document.getElementById('home-btn').style.display='block';
+  loadYT();
+});
+function reveal(){document.querySelectorAll('.letter-section').forEach(s=>{const r=s.getBoundingClientRect();if(r.top<window.innerHeight-60)s.classList.add('visible');});}
+window.addEventListener('scroll',reveal);setTimeout(reveal,600);
+</script>
+</body>
+</html>

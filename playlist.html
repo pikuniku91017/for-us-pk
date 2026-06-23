@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Songs · For Piku</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.playlist-note{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,3vw,1.3rem);font-style:italic;color:#a070d4;text-align:center;line-height:1.9;margin-bottom:3rem;font-weight:400;}
+.song-list{border:.5px solid #3b2260;border-radius:8px;overflow:hidden;}
+.song-item{background:#07050f;padding:1.5rem 1.8rem;display:flex;align-items:center;gap:1.5rem;transition:background .3s;cursor:pointer;border-bottom:.5px solid #150c25;}
+.song-item:last-child{border-bottom:none;}
+.song-item:hover{background:#0e0820;}
+.song-num{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-style:italic;color:#3b2260;flex-shrink:0;width:1.5rem;text-align:center;transition:color .3s;}
+.song-item:hover .song-num{color:#a070d4;}
+.song-info{flex:1;}
+.song-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.15rem,3vw,1.35rem);font-weight:400;color:#d0bff0;margin-bottom:.2rem;transition:color .3s;}
+.song-item:hover .song-title{color:#f0e8ff;}
+.song-artist{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:#5a3880;}
+.song-note{font-family:'Cormorant Garamond',serif;font-size:.92rem;font-style:italic;color:#6a4090;margin-top:.4rem;}
+.song-play{color:#3b2260;font-size:1.3rem;transition:color .3s;flex-shrink:0;}
+.song-item:hover .song-play{color:#a070d4;}
+.song-item.active{background:#0e0820;border-left:2px solid #a070d4;}
+.song-item.active .song-num{color:#a070d4;}
+.song-item.active .song-title{color:#f0e8ff;}
+.song-item.active .song-play{color:#a070d4;}
+.player-container{margin-top:2.5rem;border:.5px solid #2a1848;border-radius:8px;overflow:hidden;background:#07050f;}
+.player-label{font-size:.65rem;letter-spacing:.35em;text-transform:uppercase;color:#6a4090;padding:1rem 1.5rem;border-bottom:.5px solid #150c25;}
+.now-playing-title{font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:#a070d4;padding:.6rem 1.5rem .8rem;}
+#yt-playlist-player{width:100%;aspect-ratio:16/9;display:block;}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="yt-container"><div id="yt-player"></div></div>
+<a href="contents.html" class="back-btn">← chapters</a>
+<div id="music-player"><div id="music-pill"><div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div><span id="song-name">Yellow — Coldplay</span><button class="music-btn" id="prev-btn">&#9664;</button><button class="music-btn" id="play-btn">&#10074;&#10074;</button><button class="music-btn" id="next-btn">&#9654;</button></div></div>
+
+<div class="page">
+  <div class="chapter-header">
+    <div class="chapter-num">III</div>
+    <div class="chapter-title">Our Songs</div>
+    <div class="chapter-sub">a playlist · just for you</div>
+  </div>
+  <div class="playlist-note">Every one of these played at a moment I thought of you.<br>Some I couldn't stop replaying. You'll know why.</div>
+
+  <div class="song-list">
+    <div class="song-item" id="song-1" onclick="playSong('yKNxeF4KMsY','Yellow','Coldplay',1)">
+      <div class="song-num">1</div>
+      <div class="song-info">
+        <div class="song-title">Yellow</div>
+        <div class="song-artist">Coldplay</div>
+        <div class="song-note">You will always be my yellow.</div>
+      </div>
+      <div class="song-play">▷</div>
+    </div>
+    <div class="song-item" id="song-2" onclick="playSong('SMlGGRAB3Hc','Afreen Afreen','Rahat Fateh Ali Khan',2)">
+      <div class="song-num">2</div>
+      <div class="song-info">
+        <div class="song-title">Afreen Afreen</div>
+        <div class="song-artist">Rahat Fateh Ali Khan</div>
+        <div class="song-note">Afreen afreen...</div>
+      </div>
+      <div class="song-play">▷</div>
+    </div>
+    <div class="song-item" id="song-3" onclick="playSong('wS7wz14Q4Yg','Aisay Kaisay','Hasan Raheem',3)">
+      <div class="song-num">3</div>
+      <div class="song-info">
+        <div class="song-title">Aisay Kaisay</div>
+        <div class="song-artist">Hasan Raheem</div>
+        <div class="song-note">Kabhi na kuch bhi main kaha na.</div>
+      </div>
+      <div class="song-play">▷</div>
+    </div>
+    <div class="song-item" id="song-4" onclick="playSong('bP8ATWCvqzw','Arz Kiya Hai','Anuv Jain',4)">
+      <div class="song-num">4</div>
+      <div class="song-info">
+        <div class="song-title">Arz Kiya Hai</div>
+        <div class="song-artist">Anuv Jain</div>
+        <div class="song-note">Kya lafz chunne? Naye aashiq yeh...</div>
+      </div>
+      <div class="song-play">▷</div>
+    </div>
+    <div class="song-item" id="song-5" onclick="playSong('Ahha3Cqe_fk','The One That Got Away','Katy Perry',5)">
+      <div class="song-num">5</div>
+      <div class="song-info">
+        <div class="song-title">The One That Got Away</div>
+        <div class="song-artist">Katy Perry</div>
+        <div class="song-note">In another life, I would make you stay.</div>
+      </div>
+      <div class="song-play">▷</div>
+    </div>
+  </div>
+
+  <div class="player-container">
+    <div class="player-label">tap any song above to play</div>
+    <div class="now-playing-title" id="now-playing-title">♪ Yellow — Coldplay</div>
+    <iframe id="yt-playlist-player"
+      src="https://www.youtube.com/embed/yKNxeF4KMsY?controls=1&rel=0&modestbranding=1"
+      allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  </div>
+
+  <div class="next-nav"><div class="nav-label">next chapter</div><a href="thank-you.html">Thank You, Piku →</a></div>
+</div>
+
+<script src="stars.js"></script><script src="music.js"></script>
+<script>
+initStars();initMusic();setupMusic();window.addEventListener('scroll',reveal);setTimeout(reveal,300);
+
+function playSong(id, title, artist, num) {
+  const frame = document.getElementById('yt-playlist-player');
+  frame.src = `https://www.youtube.com/embed/${id}?autoplay=1&controls=1&rel=0&modestbranding=1`;
+  const label = artist ? `♪ ${title} — ${artist}` : `♪ ${title}`;
+  document.getElementById('now-playing-title').textContent = label;
+  document.querySelectorAll('.song-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('song-' + num).classList.add('active');
+}
+</script>
+</body>
+</html>

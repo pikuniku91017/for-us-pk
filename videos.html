@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Missed You Here · For Piku</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.note-block{font-family:'Cormorant Garamond',serif;font-size:clamp(1.15rem,3.2vw,1.4rem);font-weight:400;line-height:2;color:#d0bff0;font-style:italic;text-align:center;padding:2rem 1rem;border-top:.5px solid #3b2260;border-bottom:.5px solid #3b2260;margin:2rem 0 3rem;}
+.video-wrap{width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;margin:1.5rem 0;background:#0e0820;border:.5px solid #3b2260;}
+.video-wrap iframe{width:100%;height:100%;border:none;}
+.video-label{font-size:.68rem;letter-spacing:.35em;text-transform:uppercase;color:#8b5fc7;margin-bottom:.8rem;}
+.video-caption{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2.8vw,1.2rem);font-style:italic;color:#a070d4;margin-top:.8rem;line-height:1.7;margin-bottom:2.5rem;}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="yt-container"><div id="yt-player"></div></div>
+<a href="contents.html" class="back-btn">← chapters</a>
+<div id="music-player"><div id="music-pill"><div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div><span id="song-name">Photograph — Ed Sheeran</span><button class="music-btn" id="prev-btn">&#9664;</button><button class="music-btn" id="play-btn">&#10074;&#10074;</button><button class="music-btn" id="next-btn">&#9654;</button></div></div>
+<div class="page">
+  <div class="chapter-header"><div class="chapter-num">I</div><div class="chapter-title">I Missed You Here</div><div class="chapter-sub">moments I recorded · wishing you were there</div></div>
+  <div class="note-block">"Piku, see — I told you I miss you. Life without you simply feels incomplete. Just some videos I recorded where I missed you dearly. I'm not a vlogger, but if I were, I would have recorded a hundred more — because you have no idea how much I think about you. Japan, Elvin's wedding, Thailand, Australia... everything."</div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <div class="letter-section">
+    <div class="video-wrap">
+      <iframe src="https://drive.google.com/file/d/1zcgV6GCr9CqZx3fLAqyQy6Vuv5M-wzuY/preview" allow="autoplay" allowfullscreen></iframe>
+    </div>
+    <div class="video-caption">Everything I wanted to say but didn't know how to write.</div>
+  </div>
+
+  <div class="letter-section">
+    <div class="video-wrap">
+      <iframe src="https://drive.google.com/file/d/1ANszQ8g6k39yHh-QzPHg0O9S7facPhAK/preview" allow="autoplay" allowfullscreen></iframe>
+    </div>
+    <div class="video-caption">Somewhere in Japan, I thought of you.</div>
+  </div>
+
+  <div class="letter-section">
+    <div class="video-wrap">
+      <iframe src="https://drive.google.com/file/d/11rhnd0aTZASyXkm5HeUhJy-ma1umyXgG/preview" allow="autoplay" allowfullscreen></iframe>
+    </div>
+    <div class="video-caption">Thailand was soooo good — wish you were there, Piku.</div>
+  </div>
+
+  <div class="letter-section">
+    <div class="video-wrap">
+      <iframe src="https://drive.google.com/file/d/1Wgh1iOWmZgx40YHCT6CRg_8uKHuFx3ND/preview" allow="autoplay" allowfullscreen></iframe>
+    </div>
+    <div class="video-caption">Home, but never quite home without you.</div>
+  </div>
+
+  <div class="next-nav"><div class="nav-label">next chapter</div><a href="for-you.html">Something I Made for You →</a></div>
+</div>
+<script src="stars.js"></script><script src="music.js"></script>
+<script>initStars();initMusic();setupMusic();window.addEventListener('scroll',reveal);setTimeout(reveal,300);</script>
+</body></html>

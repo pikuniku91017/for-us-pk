@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Piku</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#07050f;color:#ede0ff;font-family:'Lato',sans-serif;font-weight:300;min-height:100vh;overflow:hidden;}
+canvas#stars{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+#yt-container{position:fixed;bottom:-400px;left:-400px;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1;}
+#music-player{position:fixed;bottom:1.5rem;right:1.5rem;z-index:100;}
+#music-pill{background:rgba(7,5,15,.93);border:.5px solid #5a3880;border-radius:30px;padding:9px 16px 9px 12px;display:flex;align-items:center;gap:10px;}
+.music-btn{background:none;border:none;cursor:pointer;color:#a070d4;font-size:14px;padding:0;width:22px;height:22px;display:flex;align-items:center;justify-content:center;transition:color .2s;}
+.music-btn:hover{color:#ede0ff;}
+#song-name{font-family:'Cormorant Garamond',serif;font-size:.78rem;font-style:italic;color:#8b5fc7;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bars{display:flex;align-items:flex-end;gap:2px;height:14px;}
+.bar{width:2px;background:#8b5fc7;border-radius:1px;animation:bounce .8s ease-in-out infinite alternate;}
+.bar:nth-child(1){height:4px;}.bar:nth-child(2){height:10px;animation-delay:.15s;}.bar:nth-child(3){height:7px;animation-delay:.3s;}.bar:nth-child(4){height:12px;animation-delay:.1s;}
+.bar.paused{animation-play-state:paused;}
+@keyframes bounce{from{transform:scaleY(.4);}to{transform:scaleY(1);}}
+
+/* Nebula */
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;animation:drift 20s ease-in-out infinite alternate;}
+.orb1{width:700px;height:700px;top:-200px;left:-200px;background:radial-gradient(circle,rgba(100,40,180,.2) 0%,transparent 70%);animation-delay:0s;}
+.orb2{width:600px;height:600px;bottom:-150px;right:-150px;background:radial-gradient(circle,rgba(70,20,140,.18) 0%,transparent 70%);animation-delay:-8s;}
+.orb3{width:400px;height:400px;top:40%;left:40%;background:radial-gradient(circle,rgba(140,60,220,.12) 0%,transparent 70%);animation-delay:-15s;}
+@keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(50px,30px) scale(1.1);}}
+
+/* Layout */
+.wrap{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.8rem;overflow-y:auto;}
+.title{font-family:'Cormorant Garamond',serif;font-size:clamp(4rem,16vw,8rem);font-weight:300;font-style:italic;color:#f0e8ff;letter-spacing:.05em;line-height:1;text-align:center;text-shadow:0 0 80px rgba(180,120,255,.35);opacity:0;animation:up 1.8s ease forwards .3s;}
+.sub{font-size:.7rem;letter-spacing:.45em;text-transform:uppercase;color:#6a4090;text-align:center;margin-top:1rem;opacity:0;animation:up 1.8s ease forwards .8s;}
+.chapters{width:100%;max-width:580px;margin:2.5rem auto 0;display:flex;flex-direction:column;gap:2px;opacity:0;animation:up 1.8s ease forwards 1.1s;}
+.card{position:relative;background:rgba(7,5,15,.65);border:.5px solid #3b2260;border-radius:6px;padding:1.6rem 1.8rem;display:flex;align-items:center;gap:1.4rem;text-decoration:none;transition:all .35s ease;backdrop-filter:blur(8px);}
+.card::after{content:'';position:absolute;inset:0;border-radius:6px;border:.5px solid transparent;transition:border-color .35s;}
+.card:hover{background:rgba(15,8,30,.8);transform:translateX(6px);box-shadow:0 0 40px rgba(100,40,200,.18);}
+.card:hover::after{border-color:rgba(140,80,220,.4);}
+.glyph{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;font-style:italic;color:#3b2260;flex-shrink:0;width:2rem;text-align:center;transition:color .3s;}
+.card:hover .glyph{color:#9b6fd4;}
+.body{flex:1;}
+.name{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,3vw,1.35rem);font-weight:400;color:#d0bff0;margin-bottom:.25rem;transition:color .3s;}
+.card:hover .name{color:#f0e8ff;}
+.desc{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#5a3880;transition:color .3s;}
+.card:hover .desc{color:#8b5fc7;}
+.arrow{color:#3b2260;font-size:1.2rem;transition:all .3s;flex-shrink:0;}
+.card:hover .arrow{transform:translateX(4px);color:#9b6fd4;}
+.card.featured{border-color:#5a3880;}
+.particle{position:fixed;width:3px;height:3px;border-radius:50%;background:rgba(160,100,255,.5);pointer-events:none;z-index:1;animation:float linear infinite;}
+@keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0;}10%{opacity:1;}90%{opacity:.6;}100%{transform:translateY(-10vh) scale(1);opacity:0;}}
+@keyframes up{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+<div id="yt-container"><div id="yt-player"></div></div>
+<div id="music-player">
+  <div id="music-pill">
+    <div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+    <span id="song-name">Photograph — Ed Sheeran</span>
+    <button class="music-btn" id="prev-btn">&#9664;</button>
+    <button class="music-btn" id="play-btn">&#10074;&#10074;</button>
+    <button class="music-btn" id="next-btn">&#9654;</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="title">Piku</div>
+  <div class="sub">by Niku &nbsp;·&nbsp; choose where to go</div>
+  <div class="chapters">
+    <a href="index.html" class="card featured"><div class="glyph">✦</div><div class="body"><div class="name">The Last Letter</div><div class="desc">start here · the heart of it all</div></div><div class="arrow">→</div></a>
+    <a href="videos.html" class="card"><div class="glyph">I</div><div class="body"><div class="name">I Missed You Here</div><div class="desc">moments I recorded · wishing you were there</div></div><div class="arrow">→</div></a>
+    <a href="for-you.html" class="card"><div class="glyph">II</div><div class="body"><div class="name">Something I Made for You</div><div class="desc">a film · made with love</div></div><div class="arrow">→</div></a>
+    <a href="playlist.html" class="card"><div class="glyph">III</div><div class="body"><div class="name">Our Songs</div><div class="desc">a playlist · just for you</div></div><div class="arrow">→</div></a>
+    <a href="thank-you.html" class="card"><div class="glyph">IV</div><div class="body"><div class="name">Thank You, Piku</div><div class="desc">us · in moments</div></div><div class="arrow">→</div></a>
+    <a href="old-letter.html" class="card"><div class="glyph">~</div><div class="body"><div class="name">That Old Letter You Asked For</div><div class="desc">from a year ago · still true today</div></div><div class="arrow">→</div></a>
+  </div>
+</div>
+
+<script>
+// Stars
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');let stars=[];
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+function mk(){stars=[];for(let i=0;i<200;i++)stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*.9+.15,speed:Math.random()*.003+.001,phase:Math.random()*Math.PI*2});}
+function draw(t){ctx.clearRect(0,0,canvas.width,canvas.height);for(let s of stars){const a=.08+.42*Math.sin(t*s.speed+s.phase);ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`hsla(275,60%,80%,${a})`;ctx.fill();}}
+function loop(t){draw(t);requestAnimationFrame(loop);}
+resize();mk();loop(0);window.addEventListener('resize',()=>{resize();mk();});
+
+// Music
+const PL=[{id:'UbUvTJfloDU',name:'Photograph — Ed Sheeran'},{id:'n-v2JEkEIJ0',name:'Yellow — Coldplay'}];
+let cur=0,player=null,playing=false,ready=false;
+const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t);
+window.onYouTubeIframeAPIReady=function(){
+  player=new YT.Player('yt-player',{height:'1',width:'1',videoId:PL[0].id,
+    playerVars:{autoplay:0,controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,playsinline:1},
+    events:{
+      onReady:()=>{ready=true;player.setVolume(20);player.playVideo();},
+      onStateChange:(e)=>{
+        if(e.data===YT.PlayerState.ENDED){cur=(cur+1)%PL.length;player.loadVideoById(PL[cur].id);playing=true;}
+        if(e.data===YT.PlayerState.PLAYING){playing=true;ui();}
+        if(e.data===YT.PlayerState.PAUSED){playing=false;ui();}
+      }
+    }
+  });
+};
+function ui(){document.getElementById('song-name').textContent=PL[cur].name;document.getElementById('play-btn').innerHTML=playing?'&#10074;&#10074;':'&#9654;';document.querySelectorAll('.bar').forEach(b=>b.classList.toggle('paused',!playing));}
+document.getElementById('play-btn').addEventListener('click',()=>{if(!ready)return;playing?player.pauseVideo():player.playVideo();});
+document.getElementById('next-btn').addEventListener('click',()=>{cur=(cur+1)%PL.length;if(ready){player.loadVideoById(PL[cur].id);playing=true;}ui();});
+document.getElementById('prev-btn').addEventListener('click',()=>{cur=(cur-1+PL.length)%PL.length;if(ready){player.loadVideoById(PL[cur].id);playing=true;}ui();});
+
+// Particles
+function sp(){const p=document.createElement('div');p.className='particle';p.style.cssText=`left:${Math.random()*100}vw;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*3}s;width:${1.5+Math.random()*2.5}px;height:${1.5+Math.random()*2.5}px;`;document.body.appendChild(p);setTimeout(()=>p.remove(),20000);}
+setInterval(sp,700);for(let i=0;i<10;i++)setTimeout(sp,i*200);
+</script>
+</body>
+</html>
